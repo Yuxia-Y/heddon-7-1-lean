@@ -1,0 +1,18 @@
+Active sets: 38760   vertices: 15
+Scalar inequalities: OK
+Strict chords at 1 and 2: OK
+Layer 2 rows 46 moment upper 0.248033
+Layer 3 rows 44 moment upper 0.266169
+Layer 4 rows 28 moment upper 0.332318
+Layer 2 L 1 all 0.233971 < .29
+Layer 3 L 1 all 0.241400 < .29
+Layer 4 L 1 all 0.283506 < .29
+Layer 2 L 1.50 all 0.505529 < .58
+Layer 3 L 1.50 all 0.507868 < .58
+Layer 4 L 1.50 all 0.576141 < .58
+Layer 2 L 5.15 all 3.657167 < 3.66
+Layer 2 L 5.15 unmarked 3.630417 < 3.64
+Layer 2 L 5.15 marked3 3.625401 < 3.64
+Layer 3 L 5.15 all 3.477272 < 3.64
+Layer 4 L 5.15 all 3.381377 < 3.64
+PASS: all finite certificates. Analytic steps remain for human review.

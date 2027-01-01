@@ -1,0 +1,15 @@
+.lake/
+*.olean
+*.olean.*
+*.ilean
+*.trace
+*.c.o
+__pycache__/
+*.py[cod]
+.DS_Store
+*.aux
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+/Heddon_7_1_Lean.log

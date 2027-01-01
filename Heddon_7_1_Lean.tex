@@ -1,0 +1,279 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=21mm,top=24mm,bottom=23mm,headheight=17pt,headsep=11pt,footskip=26pt]{geometry}
+\usepackage{amsmath,fontspec,unicode-math,xcolor,booktabs,fancyhdr,tikz,hyperref}
+\setmainfont{NotoSerifCJK-Regular.ttc}[Path=/usr/share/fonts/opentype/noto/,FontIndex=2,BoldFont=NotoSerifCJK-Bold.ttc,BoldFeatures={FontIndex=2}]
+\setsansfont{NotoSansCJK-Regular.ttc}[Path=/usr/share/fonts/opentype/noto/,FontIndex=2,BoldFont=NotoSansCJK-Bold.ttc,BoldFeatures={FontIndex=2}]
+\setmonofont{DejaVu Sans Mono}[Scale=.86]
+\setmathfont{Latin Modern Math}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 0.3pt
+\definecolor{ink}{HTML}{172638}
+\definecolor{sea}{HTML}{006A68}
+\definecolor{brick}{HTML}{A44426}
+\definecolor{muted}{HTML}{526475}
+\definecolor{light}{HTML}{EAF4F2}
+\hypersetup{colorlinks=true,urlcolor=sea,pdftitle={正方形切割秩积分的直和极值 | Heddon 猜想 7.1 的证明},pdfauthor={ChatGPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea} 张量几何\quad / \quad 正方形上的直和极值}
+\fancyhead[R]{\sffamily\small\color{muted} HEDDON \quad 7.1}
+\fancyfoot[L]{\sffamily\small\color{muted} 实数松弛\quad · \quad 主定理与取等分类通过 Lean 验证\quad · \quad 2027 年 1 月 1 日}
+\fancyfoot[R]{\sffamily\small\color{sea}\thepage\ \ / \ \ 7}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{4pt}\setlength{\belowdisplayshortskip}{4pt}
+\linespread{1.22}
+\newcommand{\topline}[2]{{\sffamily\bfseries\fontsize{19}{24}\selectfont\color{ink}{\color{sea}#1}\quad #2\par}\vspace{3pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\bfseries\large\color{sea}#1\par}\nobreak}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par}
+\newcommand{\bb}[1]{\left(#1\right)}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\Su}{\mathcal S}
+\newcommand{\B}{\mathcal B}
+\newcommand{\av}{\operatorname{avg}}
+\newcommand{\wire}[2]{
+\begin{scope}[shift={(#1,0)}]
+\draw[muted!55,line width=.6pt] (0,0) rectangle (1,1);
+#2
+\foreach \x/\y in {0/0,0/1,1/0,1/1}{\fill[ink] (\x,\y) circle (2pt);}
+\end{scope}}
+\begin{document}\color{ink}
+{\sffamily\bfseries\fontsize{23}{28}\selectfont 正方形切割秩积分的直和极值\par}
+{\sffamily\color{sea} Heddon 猜想 7.1 的证明与取等分类（Lean 验证版）\quad / \quad ChatGPT\par}
+\medskip
+把四个张量指标放在正方形的角上。沿不同方向用直线分割顶点，把每种分割对应的矩阵秩取对数并加权。直和会让每一刀的秩相加，而不同的刀可能各自由不同的张量主导。偏差最大能有多大？Heddon [1] 处理了整数上限。这里研究其第 7 节提出的连续参数版本。
+
+\sub{问题的精确定义}
+令 $d>1$ 为实数，$L=\log d$，$m\ge3$ 为整数。所有对数均为自然对数。按周界顺序记四个点为 $A,B,C,D$，单点切割对应前四个坐标，$AB|CD$ 与 $BC|DA$ 对应后两个。把对数秩除以 $L$，得到归一化行 $y$。松弛多面体 $P$ 由以下条件定义，前四个下标按模 $4$ 计算。
+\[
+ 0\le y_i\le1,\quad |y_i-y_{i+1}|\le y_{4+(i\bmod 2)}\le y_i+y_{i+1}
+ \qquad (0\le i<4).
+\]
+对 $Y=(y^{(1)},\ldots,y^{(m)})\in P^m$，记 $t=\sqrt2-1$，$s=(1-t)/2$，$w=(s,s,s,s,t,t)$，$C(y)=w\cdot y$。研究调整后的偏差
+\[
+ N(L,Y)=G_m-2\log m
+ =\sum_{i=0}^{5}w_i\log\left(\frac1m\sum_{j=1}^m e^{Ly^{(j)}_i}\right)-L\max_j C(y^{(j)}).
+\]
+实数 $d$ 在此只规定坐标上限。实际张量的矩阵秩始终是整数。
+
+\sub{最大值与达到最大值的两族}
+令 $h=\lfloor m/2\rfloor$，若 $m\equiv2\pmod4$ 则 $k=h-1$，否则 $k=h$。定义
+\[
+ J(D,q)=\log\left(1+\frac{q(m-q)}{m^2}\frac{(D-1)^2}{D}\right).
+\]
+\boxnote{\centering $\displaystyle \max_{Y\in P^m}N(L,Y)=\B=\max\{\M,\Su\}$\\[4pt]
+$\displaystyle \M=tJ(d^2,h),\qquad \Su=sJ(d,k)+(1-s)J(d,h).$}
+\begin{center}
+\begin{tikzpicture}[x=1.04cm,y=1.04cm,line cap=round]
+\wire{0}{\draw[sea,line width=2.6pt] (0,0)--(1,0) (0,1)--(1,1);}
+\wire{1.65}{\draw[sea,line width=2.6pt] (0,0)--(0,1) (1,0)--(1,1);}
+\wire{5}{\draw[brick,line width=2.6pt] (0,0)--(1,0);}
+\wire{6.65}{\draw[brick,line width=2.6pt] (1,0)--(1,1);}
+\wire{8.3}{\draw[brick,line width=2.6pt] (1,1)--(0,1);}
+\wire{9.95}{\draw[brick,line width=2.6pt] (0,1)--(0,0);}
+\node[sea,font=\sffamily\small] at (1.32,-.52) {完整匹配族 $\M$};
+\node[brick,font=\sffamily\small] at (7.98,-.52) {单边族 $\Su$};
+\end{tikzpicture}
+\end{center}
+每一行选一个图，某刀的坐标等于被它切断的粗边数。下文还将说明，任何最优列表只能使用同一族的图。两族即使同分，也不能在同一最优列表中混用。这个结论针对六维秩数据，不分类产生这些数据的张量本身。
+
+当 $d$ 为整数时，每条粗边可对应一个 $d$ 阶单位矩阵，孤立顶点取固定非零向量，对所有因子做张量积。一条粗边跨过切割贡献秩 $d$，不跨则贡献秩 1。因秩相乘，图中的两族在任意域上都能实现。结合 [1, 第 2 节] 的秩不等式，等号分类也适用于实际非零张量的六维秩数据。
+\newpage
+\topline{01}{先固定每一行的分数}
+\sub{从连续多面体到七个截面}
+以下沿用 [1, 引理 4.1] 的降维思想，保留等号条件。$P^m$ 紧且非空，$N$ 连续，故最大值存在。以下固定任意一个全局最大点。记 $v_{\max}=(1,1,1,1,2,2)$。若某行分数低于最大值，把它沿直线移向 $v_{\max}$，直到达到最大分数。没有坐标降低，至少一个严格增大，且 $w_i>0$，所以 $N$ 严格增加。故任何最大点的行分数必须全相等，记为 $c$。
+
+$P$ 有 15 个顶点，按其分数从小到大排列如下。表中“旋转”同时置换两种平分方式。顶点枚举可由第 6 页的程序独立检查。
+\begin{center}\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{cllr}
+\toprule 编号 & 分数 $c$ & 代表行及其变换 & 顶点数\\\midrule
+0 & $0$ & $(0,0,0,0,0,0)$ & 1\\
+1 & $1$ & $(1,1,0,0,0,1)$ 及旋转 & 4\\
+2 & $4s$ & $(1,1,1,1,0,0)$，记为 $v_*$ & 1\\
+3 & $\sqrt2$ & $(1,0,1,0,1,1)$ 及旋转 & 2\\
+4 & $3s+2t$ & $(1,1,1,0,1,1)$ 及旋转 & 4\\
+5 & $2$ & $(1,1,1,1,0,2)$ 及旋转 & 2\\
+6 & $2\sqrt2$ & $(1,1,1,1,2,2)$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+固定 $c$ 后，$N$ 在截面上对全部行联合凸。单独改变一行时每个坐标对应 $\log(A+e^{Lx})$，其中 $A>0$，故对该行严格凸。最优解的每行必须是截面极点。把行写成顶点的凸组合，权重只满足总和为 1、平均分数为 $c$ 两条等式及非负性。若至少三个权重为正，两条等式的系数矩阵在这些列上线性相关，故存在双向可行的非零扰动。仅有两个正权重且对应同分时，也能一增一减。权重多面体的像就是该截面，而像的极点必为某个权重极点的像。因此截面极点只能来自同分顶点，或一低一高两个顶点的连线与截面的交点，后者下称“弦交点”。
+
+若 $c$ 落在两个相邻顶点分数之间，固定每行两端的顶点，令所有交点随 $c$ 一起移动。这些行在闭区间内都是 $c$ 的仿射函数，$N$ 对 $c$ 凸，故受两个端点值的线性插值控制。由于两端顶点的分数包住整个闭区间，移至端点后每行仍为该层顶点或严格跨层的弦交点。只需比较表中七层。最外两层只有常值列表，$N=0<\B$。
+
+\boxnote{下文的“候选行”仅指同分原顶点和严格跨层弦交点。每条弦都按其来源计数。无需假定每个弦交点都是截面极点。}
+\sub{两族内部的最优计数}
+完整匹配族中有 $q$ 行取一个方向，余者取另一方向，代入得 $N=tJ(d^2,q)$，最优为 $q=h$ 或 $m-h$。单边族四条边按周界顺序使用 $a,b,f,e$ 次，代入得
+\[
+ N=sJ(d,a+e)+sJ(d,a+b)+tJ(d,b+e).
+\]
+三个计数之和为偶数。若 $4\mid m$，令四边均分。若 $m$ 为奇数，把余数依次给相邻的 1 或 3 条边。两种情形三个计数都最接近 $m/2$。若 $m=4q+2$，至少一个计数要偏离 $h$，最小损失是一个权重 $s$ 的计数偏离 1，另两个恰好是 $h$，取 $(q+1,q+1,q,q)$ 即可。因 $J$ 随偏离严格下降且 $s<t$，这些计数条件也必要。
+\newpage
+\topline{02}{排除两族所在层的弦交点}
+\sub{统一的切线上界}
+写 $A_i=\frac1m\sum_j e^{L y_i^{(j)}}$。在同分层 $c$ 上，用 $\log A_i\le r_i+e^{-r_i}A_i-1$，其中 $r=(a,a,a,a,b,b)$。于是
+\[
+ N\le\frac1m\sum_j H_{L,c,a,b}(y^{(j)}),\quad
+ H_{L,c,a,b}(y)=4sa+2tb-cL-2+\sum_i w_i e^{Ly_i-r_i}.\tag{1}
+\]
+下文把最后的加权指数和记为 $\chi(y)$。对称参考值的选择使目标族的每个顶点都满足 $\chi=2$。要排除混合，只需证明一行的损失足以抵消取整数计数的差额。
+
+\sub{单边层 $c=1$}
+任一平分坐标 $v$ 满足 $2v\le\sum_{i<4}y_i$，故 $c\ge(2s+t)v=v$。取 $a=b=\log((d+1)/2)$。此层所有坐标属于 $[0,1]$，故由 $e^{Ly_i}\le1+(d-1)y_i$ 得 $\chi\le2$。记 $X=(d-1)^2/d$，得到 $N\le U=\log(1+X/4)$。
+
+若 $1<d\le32$，则 $U<t\log(1+\frac29 X(X+4))\le\M$。事实上，令中间项减去 $U$ 得 $f(X)$，其导数符号为
+\[
+ (2t-1)X^2+(12t-4)X+16t-9/2.
+\]
+常数项为正，首项为负，故先增后减。$f(0)=0$，在 $X=31^2/32$ 处只用 $t>2/5$ 再取五次方就能检验 $f>0$。
+
+若 $d\ge32$，每个严格跨过此层的弦交点都满足
+$\sum_i w_i e^{3.4(y_i-1)}<4/5$（10 行有限检查）。因 $L\ge\log32>3.4$，有 $\chi<8/5$。若至少一行如此，则 $N<U-2/(5m)$。另一方面，令 $z=\tanh^2(L/2)$，由 $-\log(1-u)\le u/(1-u)$，
+\[
+ m(U-\Su)\le
+ \begin{cases}
+ m/(m^2-1)\le3/8,& m\text{ 为奇数，差额来自 }-\log(1-z/m^2),\\
+ 4sm/(m^2-4)\le 3s/4,& m\equiv2\pmod4,\ m\ge6,\\
+ 0,&4\mid m .
+ \end{cases}
+\]
+所以在 $d\ge32$ 且有弦交点时必有 $N<\Su$。
+
+\sub{完整匹配层 $c=2$}
+取 $a=L,\ b=L+\log\cosh L$。对 12 行弦交点，设 $p_i=1-y_i$（$i<4$），$q_i=y_i-1$（$i=4,5$）。逐行检查得 $p_i,q_i\in[0,u]$，其中 $u=3/4$，且 $R=s\sum p_i=t\sum q_i\le5t/6$。在 $[0,u]$ 用指数的割线，再用 $\cosh(uL)-1\le u^2(\cosh L-1)$，得
+\[
+\begin{aligned}
+ \chi&\le4s+2t\sech L+\frac R u\big[e^{-uL}-1+\sech L(e^{uL}-1)\big]\\
+ &\le4s+2t\sech L+2Ru(1-\sech L).
+\end{aligned}
+\]
+第二步把方括号中负的第一项也乘上 $\sech L$ 以放大它。上述双曲余弦不等式可按幂级数逐项比较。
+
+因 $2(1-\sech L)-\tanh^2 L=(1-\sech L)^2>0$，故 $2-\chi\ge 2(t-Ru)(1-\sech L)>(3t/8)\tanh^2 L$。而 $m(2t\log\cosh L-\M)$ 在偶数时为零，奇数时为 $-mt\log(1-\tanh^2 L/m^2)\le(3t/8)\tanh^2 L$。由 (1)，含弦交点的列表必严格落后。
+\newpage
+\topline{03}{三个中间层的有限不等式}
+对于 $c=4s,\sqrt2,3s+2t$，分别以编号 2、3、4 指代。顶点与弦交点按来源计数，不必去重，行数分别为 $1+5\cdot9=46$、$2+6\cdot7=44$、$4+8\cdot3=28$。每一行只依赖多面体，与 $L,m$ 无关。
+\sub{当 $0<L\le0.7$ 时，保留二次项}
+对每行定义 $z_i=y_i-c/2$ 和 $\mu_k=\sum_i w_i z_i^k$。注意 $\mu_1=0$。两条平分坐标分别至多为四个单点坐标之和的一半，故 $y_i\le c$（用 $2s+t=1$）。因此 $|z_i|\le c/2$ 且 $e^{0.7c/2}<2$。用 $\log v\le v-1$ 作用于各列中心化后的平均数，再把指数展开到三次，得到
+\[
+ N\le\frac1m\sum_j\sum_i w_i(e^{Lz_i^{(j)}}-1)
+ \le L^2\max_y\left(\frac{\mu_2}2+\frac{0.7\max(\mu_3,0)}6+
+                       \frac{0.98\mu_4}{24}\right)<\frac{L^2}3.\tag{2}
+\]
+系数 $0.98=2(0.7)^2$ 来自四阶余项。三层上界依次可取 $0.248033$、$0.266169$、$0.332318$。最大者距 $1/3$ 不到 $0.0011$，应保留精确算术。
+
+\sub{在三个固定参数上使用式 (1)}
+下表给出 $H$ 的上界。所有小数均为精确有限小数。“全体”取该层所有候选行的最大值。“无标记”只取该层除 $v_*$ 外的 45 个弦交点，绝不扩展到整个截面删去一个点后的集合。“有标记”用于 $m=3$ 且至少一行是 $v_*$ 的情形，用 $(H(v_*)+2\max H)/3$ 控制列表均值。倒数第二列向上取整到小数点后六位。
+\begin{center}\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{cccccrr}
+\toprule
+层编号 & $L$ & $a$ & $b$ & 范围 & 认证上界 & 统一上界\\\midrule
+2 & 1 & .70 & .70 & 全体 & .233971 & .29\\
+3 & 1 & .75 & .94 & 全体 & .241400 & .29\\
+4 & 1 & .86 & 1.18 & 全体 & .283506 & .29\\\midrule
+2 & 1.50 & 1.10 & 1.17 & 全体 & .505529 & .58\\
+3 & 1.50 & 1.15 & 1.54 & 全体 & .507868 & .58\\
+4 & 1.50 & 1.30 & 1.94 & 全体 & .576141 & .58\\\midrule
+2 & 5.15 & 4.62 & 5.17 & 全体 & 3.657167 & 3.66\\
+2 & 5.15 & 4.47 & 5.34 & 无标记 & 3.630417 & 3.64\\
+2 & 5.15 & 4.75 & 4.94 & 有标记 & 3.625401 & 3.64\\
+3 & 5.15 & 4.62 & 6.45 & 全体 & 3.477272 & 3.64\\
+4 & 5.15 & 4.66 & 8.09 & 全体 & 3.381377 & 3.64\\\bottomrule
+\end{tabular}
+\end{center}
+\boxnote{当 $m=3$ 时，第 2 层在 $L=5.15$ 处须按 $v_*$ 是否出现分别处理。若要使用第 5 页给出的同一条直线下界，统一的 $3.66$ 不足以完成比较。该分类沿用 [1, 第 4.4 节] 的思路。}
+\newpage
+\topline{04}{从有限检查推到全体实数}
+对于固定的 $Y$，$N(L,Y)$ 是 $L$ 的凸函数，每一项对数和的二阶导数是相应坐标在指数权重下的方差。以下用端点的弦给出其上界，用直线或切线给出两族得分的下界。
+\sub{短区间 $0<L\le1.5$}
+因为 $h(m-h)/m^2\ge2/9$，由对数凹性
+\[
+ \M\ge t\log(1+\tfrac89\sinh^2 L)
+ \ge g\log\cosh L=:F(L),\qquad g=16t/9.
+\]
+对 $L\ge0$，从 $\tanh L\le L$ 得 $(\tanh L)'\ge1-L^2$。积分两次，分别得 $\tanh L\ge L-L^3/3$ 与 $\log\cosh L\ge L^2/2-L^4/12$。
+
+\key{直到 $0.7$。}由 $g(1/2-0.7^2/12)>1/3$，式 (2) 给出 $N<F$。
+
+\key{从 $0.7$ 到 $1$。}上界弦连接 $(0.7,0.7^2/3)$ 和 $(1,0.29)$。它的起点低于 $F$，斜率也小于 $g(0.7-0.7^3/3)\le F'(0.7)$。由 $F$ 的凸性，整条弦严格低于 $F$。
+
+\key{从 $1$ 到 $1.5$。}利用 $\log\cosh1>0.43$ 和 $\tanh1>3/4$，得 $F(L)>0.31+0.55(L-1)$。该直线在两端都严格高于连接 $(1,0.29)$ 与 $(1.5,0.58)$ 的弦。
+
+\sub{长区间和无穷远处}
+若 $m=3$，取 $(\kappa,p,H)=(2/9,1.51,3.64)$，否则取 $(6/25,1.44,3.66)$。两种情形均有 $\log\kappa>-p$，且
+\[
+ \M\ge t(2L+\log\kappa),\qquad \Su\ge L+\log\kappa .
+\]
+第一式来自 $1+\alpha(D-1)^2/D\ge\alpha D$，其中 $\alpha=h(m-h)/m^2\ge\kappa$。第二式通常同理。当 $m\equiv2\pmod4$ 时，两个系数分别至少为 $2/9$ 和 $1/4$，它们以 $s,1-s$ 为权重的几何平均不小于调和平均 $1/(4+s/2)>6/25$。
+
+在 $L=5.15$ 处，若 $m=3$，第 2 层的候选行列表有两种情况。若无 $v_*$，按表取上界 $3.630417$。若有 $v_*$，在对应的切线下，$H_{L,c,a,b}(v_*)<3.378$，每个其余行的值都低于 $3.750$。所以均值至多为 $(3.378+2\cdot3.750)/3=3.626<3.64$。当 $m\ge4$ 时可直接用 $3.66$。
+
+在 $L=1.5,5.15$ 两端，$t(2L-p)$ 分别严格大于 $0.58,H$。因此整个区间内有 $N<\M$。若 $L\ge5.15$，单点坐标至多为 1，平分坐标至多为 $c$。对各列取导数得
+\[
+ \frac{\partial N}{\partial L}\le 4s+2tc-c=1-(1-2t)(c-1)\le1.
+\]
+因 $N(5.15,Y)<H\le5.15-p$，所以 $N(L,Y)<L-p<\Su$。
+
+\boxnote{\key{等号条件。}三个中间层均严格落后。任意两个相邻层中至少一层严格落后，因此第 2 页的插值也排除了层间点。余下两层的弦交点在第 3 页被严格排除。所以全部最优列表恰为得分较高的纯族中满足第 2 页计数条件的列表。同分时取两类列表的并集。}
+\newpage
+\topline{05}{推论、复核方法与边界}
+\sub{附论：两族同分的参数一定是超越数}
+写 $A=\exp J(d,h)$、$B=\exp J(d,k)$、$P_0=\exp J(d^2,h)$。这三个数都是 $d$ 的有理函数值，且均大于 1。由 $2s=1-t$ 得
+\[
+ \M=\Su\quad\Longrightarrow\quad AB=(P_0^2 B/A)^t .
+\]
+若 $d$ 为代数数，则左边和右边的底数都为代数数。底数为正且不等于 1，因为 $AB>1$。指数 $t=\sqrt2-1$ 是代数无理数，格尔丰德–施奈德定理 [3] 说明右边必为超越数，矛盾。故任何代数参数，包括所有整数参数，都不会出现两族精确打平。此推论不依赖前面的计算机辅助上界，只用两族公式。
+\sub{如何复核数值不等式}
+运行 \texttt{python3 square\_check\_v2.py}，使用 Python 3.10 或更高版本的标准库即可。脚本只验证证明中的有限算术步骤。以下说明能用于另一套实现的独立复算。
+
+\key{顶点。}把四个单点坐标的上下界与四组三角不等式写成 20 个半空间。逐个取 $\binom{20}6=38\,760$ 组六条边界等式，对满秩系统求精确解并检验全部半空间，去重得 15 点。若某极点的活跃法向量不张成六维空间，可沿共同零方向向两侧小幅移动，矛盾。故枚举充分。
+
+\key{交点。}对每一分数 $c$，保留分数等于 $c$ 的顶点，再对每对满足 $C(u)<c<C(v)$ 的顶点生成 $u+\frac{c-C(u)}{C(v)-C(u)}(v-u)$。坐标及矩的计算均在 $\mathbb Q(\sqrt2)$ 中完成，符号由有理数比较和平方判断。
+
+\key{指数函数。}用 $1.414213562373095<\sqrt2<1.414213562373096$，按系数正负取端点。把指数向上取到 $10^{-9}$ 的网格，记所得数的绝对值为 $r\le9$。定义 $P_{44}(r)=\sum_{j=0}^{44}r^j/j!$。由尾项比值得
+\[
+ e^r\le P_{44}(r)+\frac{r^{45}}{45!}\frac1{1-r/46},
+ \qquad e^{-r}\le\frac1{P_{44}(r)}.
+\]
+将结果向上取到 $10^{-12}$ 网格，再代入正权重和。网格用于向外包住常数，$d$ 的取值仍覆盖连续区间。脚本逐项断言表中六位上界及统一上界。Lean 通过另一套有向舍入算法独立验证证明所用的阈值。
+
+\sub{形式化的范围}
+{\small Lean 已证明最大值和六维数据取等分类。附论的指数等式与底数条件见 \texttt{TieReduction.lean}。最后引用格尔丰德–施奈德定理的步骤属于纸笔论证，主定理不依赖此附论。实际张量的实现和矩阵秩不等式也不属于本次形式化范围。}
+\sub{范围与来源}
+{\small 本文处理的是 [1] 的 $G_m$ 和第 7 节等号问题，不处理另一个目标 $E_m$。沿用 [1] 的截面、族内计数、切线与特殊顶点处理。本文的连续参数估计与等号分类不需要把算术张量曲线系列的结论作为前提。\\[3pt]
+{}[1] C. Heddon，\href{https://hexagonmath.org/pdf/2612.02431v1\#page=26}{\textnormal{Exact Direct-Sum Defects of the Planar Cut-Rank Integral on the Unit Square}}，2026，§§1、4、7，Hexagon 2612.02431v1。\\
+{}[2] OpenAI，\href{https://github.com/openai/math}{张量几何原始预印本集}，参见 [1] 第 1.1 节对两篇工作的说明。\\
+{}[3] \href{https://www.cambridge.org/core/books/abs/irrational-numbers/gelfondschneider-theorem/BEB195D155B5E21FC90467893CFBEE6E}{\textnormal{Irrational Numbers}，第十章，格尔丰德–施奈德定理}。}
+\newpage
+\topline{06}{从原论文到 Lean 定理}
+\sub{核对所证命题}
+代码入口为 \texttt{Heddon.lean}。按原文 [1] 式 (1.2) 至 (1.4)、(1.6) 至 (1.10) 定义正权重、聚合得分、两族公式和实数约束。代码中的 $X\ i\ j$ 表示第 $j$ 份数据的第 $i$ 个坐标。设 $L=\log d$，则两条主定理的数学内容如下。
+
+\boxnote{\key{\texttt{Square.heddon\_7\_1}}\quad 对任意自然数 $m\ge3$ 和实数 $d>1$，
+\[
+  \max_{X\in F(\log d)^m}G_m(X)=2\log m+\max\{\M,\Su\}.
+\]
+\texttt{IsGreatest} 同时断言给出的值是上界，并且存在可行列表达到它。}
+
+\boxnote{\key{\texttt{Square.heddon\_equality}}\quad 一个列表可行且取到最大值，当且仅当它是达到最佳计数的完整匹配族且 $\M\ge\Su$，或者是达到最佳计数的单边族且 $\Su\ge\M$。两族相等时两种列表都允许，同一列表仍须属于一个纯族。}
+
+\sub{代码如何证明候选集已经足够}
+对任意线性泛函 $f$，\texttt{Hull.lean} 从四组三角约束推出
+\[
+   f(y)\le\max_{v\in V} f(v),\qquad y\in P,
+\]
+其中 $V$ 是第 2 页的 15 个点。\texttt{Select.lean} 再证明对分数不超过 $c$ 的可行行和非负系数的 $f$，可以选出分数为 $c$ 且 $f$ 值不减的候选行，前提是 $c$ 没有超过最高层。
+
+在当前列表取 $f$ 为目标函数对一行的梯度。其系数均为正。由凸函数的支撑不等式，替换这一行不会降低目标。若行发生变化，固定另一行就能得到严格增益。\texttt{Reduce.lean} 按有限集合归纳完成全部替换，\texttt{Layers.lean} 排除层间取等。
+
+\sub{从整数计算推出实数不等式}
+\texttt{Boxes.lean} 用分母 $10^{14}$ 的区间实现有向舍入。指数上界先对 $u=z/2^{18}<1$ 使用 $e^u\le(1-u)^{-1}$，再向上取整并连续平方 18 次。\texttt{Checked.lean} 用内核判定有限整数命题，\texttt{Sound.lean} 和 \texttt{FullMiddle.lean} 将其转为矩与切线界。三个中间层的逐行条件均从候选行推出。
+
+\sub{如何复核}
+使用 Lean 4.24.0 与 Mathlib v4.24.0。工程内的 \texttt{README.md} 列出编译、重放与单文件验证命令。两条主定理的公理依赖均限于 \texttt{propext}、\texttt{Classical.choice} 和 \texttt{Quot.sound}。核查原题翻译时请优先对照入口文件的定义及最后两条定理。
+\end{document}

@@ -1,0 +1,2 @@
+'Square.heddon_7_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Square.heddon_equality' depends on axioms: [propext, Classical.choice, Quot.sound]

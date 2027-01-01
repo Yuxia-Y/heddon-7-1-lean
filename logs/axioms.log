@@ -1,0 +1,13 @@
+Square.heddon_7_1 (m : ℕ) (d : ℝ) (hm : 3 ≤ m) (hd : 1 < d) :
+  IsGreatest (Square.Gm '' Square.Domain m d) (Square.answer m d)
+Square.heddon_equality (m : ℕ) (d : ℝ) (hm : 3 ≤ m) (hd : 1 < d) (X : Square.Rows m) :
+  X ∈ Square.Domain m d ∧ Square.Gm X = Square.answer m d ↔
+    (∃ a,
+        X = Square.dilate (Real.log d) (Square.pairs a) ∧
+          Square.Balanced m (Square.cnt a) ∧ Square.PhiSide d m ≤ Square.PhiMatch d m) ∨
+      ∃ a b,
+        X = Square.dilate (Real.log d) (Square.edges a b) ∧
+          Square.OptimalSide m (Square.cnt a) (Square.cnt b) (Square.cnt (Square.diffB a b)) ∧
+            Square.PhiMatch d m ≤ Square.PhiSide d m
+'Square.heddon_7_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Square.heddon_equality' depends on axioms: [propext, Classical.choice, Quot.sound]

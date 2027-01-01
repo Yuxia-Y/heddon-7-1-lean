@@ -1,0 +1,40 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Heddon.Base exit 0 time 42.2
+Heddon.Boxes exit 0 time 5.79
+
+Heddon.Menu exit 0 time 4.36
+
+Heddon.Sound exit 0 time 4.24
+
+Heddon.Checked exit 0 time 16.55
+
+Heddon.Faces exit 0 time 25.69
+
+Heddon.FullMiddle exit 0 time 5.11
+
+Heddon.Penalty exit 0 time 7.47
+
+Heddon.Ends exit 0 time 5.71
+
+Heddon.Hull exit 0 time 25.56
+
+Heddon.Matches exit 0 time 8.3
+
+Heddon.Select exit 0 time 3.93
+
+Heddon.Family exit 0 time 7.45
+
+Heddon.Reduce exit 0 time 4.86
+
+Heddon.Optimal exit 0 time 13.47
+
+Heddon.Witness exit 0 time 4.29
+
+Heddon.Layers exit 0 time 6.06
+
+Heddon.GlobalResult exit 0 time 4.44
+
+Heddon exit 0 time 7.82
+'Square.heddon_7_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Square.heddon_equality' depends on axioms: [propext, Classical.choice, Quot.sound]
+

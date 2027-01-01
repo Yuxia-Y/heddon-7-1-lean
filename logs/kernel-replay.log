@@ -1,0 +1,42 @@
+runtime-only auxiliary excluded: Replay.bits._unsafe_rec
+Heddon.Base   226 declarations replayed
+PASS   226 declarations
+Heddon.Boxes   59 declarations replayed
+PASS   59 declarations
+Heddon.Menu   32 declarations replayed
+PASS   32 declarations
+Heddon.Checked   19 declarations replayed
+PASS   19 declarations
+Heddon.Faces   32 declarations replayed
+PASS   32 declarations
+Heddon.Sound   9 declarations replayed
+PASS   9 declarations
+Heddon.FullMiddle   15 declarations replayed
+PASS   15 declarations
+Heddon.Hull   8 declarations replayed
+PASS   8 declarations
+Heddon.Penalty   17 declarations replayed
+PASS   17 declarations
+Heddon.Select   10 declarations replayed
+PASS   10 declarations
+Heddon.Ends   15 declarations replayed
+PASS   15 declarations
+Heddon.Matches   17 declarations replayed
+PASS   17 declarations
+Heddon.Family   29 declarations replayed
+PASS   29 declarations
+Heddon.Optimal   30 declarations replayed
+PASS   30 declarations
+Heddon.Reduce   11 declarations replayed
+PASS   11 declarations
+Heddon.Witness   24 declarations replayed
+PASS   24 declarations
+Heddon.Layers   14 declarations replayed
+PASS   14 declarations
+Heddon.GlobalResult   11 declarations replayed
+PASS   11 declarations
+Heddon   30 declarations replayed
+checked theorem Square.heddon_7_1
+checked theorem Square.heddon_equality
+PASS   30 declarations
+PASS   all 19 modules
